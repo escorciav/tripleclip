@@ -6,9 +6,10 @@ from PIL import Image
 
 import torch
 from torch.utils.data import Dataset, DataLoader
-import clip
+# import clip
 
 import io
+from graph200k import Graph200KTripletDataset
 
 def image_handler(data):
     return Image.open(io.BytesIO(data))
@@ -110,17 +111,23 @@ def collate_fn(batch):
     return torch.utils.data.dataloader.default_collate(batch)
 
 
-def get_dataloader(data_dir, transform, tokenizer, negtype, train, batch_size=1024, val_data_dir=""):
-    train_dataset = TripletClipData(data_dir, transform, tokenizer)
+def get_dataloader(data_dir, transform, tokenizer, negtype, train,
+                   batch_size=1024, val_data_dir="", synth=False):
+    num_workers = 12
+    if not synth:
+        train_dataset = TripletClipData(data_dir, transform, tokenizer)
+    else:
+        train_dataset = Graph200KTripletDataset(data_dir=data_dir, transform=transform, tokenizer=tokenizer)
     train_dataloader = DataLoader(
-        train_dataset, batch_size=batch_size, num_workers=12, collate_fn=collate_fn
+        train_dataset, batch_size=batch_size, num_workers=num_workers, collate_fn=collate_fn
     )
 
-    val_dataloader = None
+    val_dataloader, num_workers = None, 6
     if val_data_dir != "":
         val_dataset = MSCOCO(val_data_dir, transform, tokenizer)
         val_dataloader = DataLoader(
-            val_dataset, batch_size=batch_size, num_workers=12, collate_fn=collate_fn
+            val_dataset, batch_size=batch_size, num_workers=num_workers,
+            collate_fn=collate_fn
         )
 
     return train_dataloader, val_dataloader
