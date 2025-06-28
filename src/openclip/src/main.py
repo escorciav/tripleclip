@@ -1,12 +1,13 @@
 import os
 import open_clip
-import wandb
 import logging
+import random
+import faulthandler; faulthandler.enable()
 
 import torch
 from torch import optim
 import numpy as np
-import random
+import wandb
 
 from data import get_dataloader
 from parse_args import get_args
@@ -45,7 +46,8 @@ def main(args):
 
     # Load dataset
     train_dataloader, val_dataloader = get_dataloader(
-        args.data_dir, transform, tokenizer, args.negtype, args.train, args.batch_size, args.val_data_dir
+        args.data_dir, transform, tokenizer, args.negtype, args.train,
+        args.batch_size, args.val_data_dir, synth=args.synth
     )
     logging.info(f"Initialised dataloaders")
 
@@ -94,19 +96,16 @@ def main(args):
     criterion = tripletclip_loss
     clip_criterion = clip_loss
 
-    # Initialise wandb
-    wandb.login()
-    wandb.init(
-        # Set the project where this run will be logged
-        project="TripletCLIP",
-        # We pass a run name (otherwise it’ll be randomly assigned, like sunshine-lollypop-10)
-        name=f"open_clip_tripletclip",
-        # Track hyperparameters and run metadata
-        config=vars(args),
-        resume=args.wandb_resume,
-        id=args.wandb_id,
-    )
-    wandb.watch(model, log="all", log_freq=10)
+    # Initialise wandb only if args.wandb_id is not None
+    if getattr(args, 'wandb_id', None) is not None:
+        wandb.login()
+        wandb.init(
+            project="synth-clip",
+            config=vars(args),
+            resume=args.wandb_resume,
+            id=args.wandb_id,
+        )
+        wandb.watch(model, log="all", log_freq=10)
 
     if args.train:
         logging.info(f"Start Training!")

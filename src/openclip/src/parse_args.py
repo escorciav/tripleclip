@@ -11,8 +11,9 @@ def get_args():
     args.add_argument("--val_data_dir", type=str, default="")
     args.add_argument("--batch_size", type=int, default=32)
     args.add_argument("--negtype", type=str, default="llm")
+    args.add_argument("--synth", action='store_true', default=False)
 
-    args.add_argument("--device", type=str, default="cpu")
+    args.add_argument("--device", type=str, default="cuda")
 
     args.add_argument("--train", action="store_true")
     args.add_argument("--epochs", type=int, default=92)
@@ -49,7 +50,7 @@ def get_args():
 
     args.add_argument("--seed", type=int, default=42)
 
-    args.add_argument("--wandb_resume", type=str, default=None)
+    args.add_argument("--wandb_resume", type=str, default="allow")
     args.add_argument("--wandb_id", type=str, default=None)
 
     args = args.parse_args()
