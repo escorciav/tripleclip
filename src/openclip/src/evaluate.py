@@ -1,4 +1,4 @@
-import torch
+impo    t torch
 
 from tqdm import tqdm
 import wandb
@@ -28,29 +28,32 @@ def evaluate(args, model, val_dataloader, epoch, criterion, device):
             accuracy=running_accuracy / (batch_idx + 1),
         )
 
-        # Log loss and accuracy at each step (each batch) to Wandb
-        wandb.log(
-            {
-                "val_step_loss": loss.item(),
-                "val_step_accuracy": accuracy,
-                "val_epoch": epoch,
-                "val_batch_idx": batch_idx,
-            }
-        )
+        # Log loss and accuracy at each step (each batch) to Wandb if enabled
+        if getattr(args, 'wandb_id', None) is not None:
+            wandb.log(
+                {
+                    "val_step_loss": loss.item(),
+                    "val_step_accuracy": accuracy,
+                    "val_epoch": epoch,
+                    "val_batch_idx": batch_idx,
+                }
+            )        
 
     epoch_loss = running_loss / len(val_dataloader)
     epoch_accuracy = running_accuracy / len(val_dataloader)
 
-    # Log epoch-level loss and accuracy to Wandb
-    wandb.log(
-        {
-            "val_epoch_loss": epoch_loss,
-            "val_epoch_accuracy": epoch_accuracy,
-            "val_epoch": epoch,
-        }
-    )
+    # Log epoch-level loss and accuracy to Wandb if enabled
+    if getattr(args, 'wandb_id', None) is not None:
+        wandb.log(
+            {
+                "val_epoch_loss": epoch_loss,
+                "val_epoch_accuracy": epoch_accuracy,
+                "val_epoch": epoch,
+            }
+        )
 
     epoch_bar.clear()
     tqdm.write(
         f"Val Epoch {epoch}/{args.epochs} completed, val average loss: {epoch_loss:.4f}, val average accuracy: {epoch_accuracy:.4f}"
     )
+    return epoch_loss, epoch_accuracy
