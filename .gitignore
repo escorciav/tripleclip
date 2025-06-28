@@ -3,6 +3,7 @@
 models/
 features/
 results/
+src/openclip/scripts/fxcomp-*.sh
 
 tests/data/
 *.pt
