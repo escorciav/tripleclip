@@ -3,12 +3,8 @@
 ## Install
 We advise you first create a virtual environment with:
 ```
-conda create -n tripletclip python=3.12
-conda activate tripletclip
-```
-
-Then, install the required dependencies from the requirements.txt file:
-```
+conda create -y -n tripletclip python=3.12  &&
+conda activate tripletclip &&
 pip install -r requirements.txt
 ```
 
