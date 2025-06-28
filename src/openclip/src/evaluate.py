@@ -1,7 +1,6 @@
-impo    t torch
-
-from tqdm import tqdm
+import torch
 import wandb
+from tqdm import tqdm
 
 
 def evaluate(args, model, val_dataloader, epoch, criterion, device):
