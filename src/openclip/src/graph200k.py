@@ -107,7 +107,7 @@ class Graph200KTripletDataset(Dataset):
         valid_flag = desc.get("description_valid", True)
 
         # 1) Preferred path – use FillEdit
-        has_fill = sample.get("FillEdit_meta") is not None and "description" in sample["FillEdit_meta"]
+        has_fill = sample.get("FillEdit_image_0") is not None and len(sample.get("FillEdit_meta", {}).get("description", [])) > 0
         if has_fill:
             meta = sample["FillEdit_meta"]
             desc_list = meta["description"]
