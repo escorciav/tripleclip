@@ -49,15 +49,15 @@ class Graph200KTripletDataset(Dataset):
         split: Optional[str | list[str]] = ["train", "test"],
         data_dir: Optional[Path | str] = None,
         tokenizer: Optional[Callable[[str], list[int]]] = None,
-        transforms: Optional[Callable[[Image.Image], "torch.Tensor"]] = None,
-        max_trials: int = 50,
+        transform: Optional[Callable[[Image.Image], "torch.Tensor"]] = None,
+        max_trials: int = 10,
     ) -> None:
         super().__init__()
         self.split = split
         kwargs = {"split": split} if isinstance(split, str) else {}
-        self.ds = load_dataset("lzyhha/graph200k", cache_dir=data_dir, **kwargs)
+        self.ds = load_dataset("VisualCloze/Graph200K", cache_dir=data_dir, **kwargs)
         self.tokenizer = tokenizer or (lambda x: x)  # identity fallback
-        self.transforms = transforms
+        self.transforms = transform
         self.max_trials = max_trials
 
     def __len__(self) -> int:
@@ -73,7 +73,8 @@ class Graph200KTripletDataset(Dataset):
             #     split = random.choice(self.split)
             # else:
             split = self.split[0] if idx < len(self.ds[self.split[0]]) else self.split[1]
-            idx = idx % len(ds[split])
+            ds = self.ds[split]
+            idx = idx % len(ds)
         sample = ds[idx]
 
         for _ in range(self.max_trials):
