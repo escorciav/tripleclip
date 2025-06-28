@@ -34,12 +34,14 @@ def main(args):
     random_seed(args.seed, 0)
     
     # Load model
-    tokenizer = open_clip.get_tokenizer(args.model_name)
+    model_name = args.model_name.replace('_synthclip', '')
+    tokenizer = open_clip.get_tokenizer(model_name)
     model, _, transform = open_clip.create_model_and_transforms(
         model_name=args.model_name,
         pretrained=args.pretrained,
         device=args.device,
-        precision=args.precision
+        precision=args.precision,
+        load_weights_only=False,
     )
     model.train()
     logging.info(f"Initialised model {args.model_name}")
