@@ -1,3 +1,5 @@
+import logging
+
 import torch
 import wandb
 from tqdm import tqdm
@@ -9,6 +11,7 @@ def evaluate(args, model, val_dataloader, epoch, criterion, device):
     )
     running_loss = 0.0
     running_accuracy = 0.0  # Add this to track accuracy
+    logging.info(f"=> Evaluate, Epoch [{epoch}/{args.epochs}]")
     for batch_idx, (image, input_ids) in enumerate(epoch_bar):
         image = image.to(device, dtype=torch.bfloat16)
         input_ids = input_ids.to(device, dtype=torch.long)
@@ -51,6 +54,7 @@ def evaluate(args, model, val_dataloader, epoch, criterion, device):
             }
         )
 
+    logging.info(f"loss: {epoch_loss:.4f}, accuracy: {epoch_accuracy:.4f}")
     epoch_bar.clear()
     tqdm.write(
         f"Val Epoch {epoch}/{args.epochs} completed, val average loss: {epoch_loss:.4f}, val average accuracy: {epoch_accuracy:.4f}"

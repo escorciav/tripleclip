@@ -36,10 +36,13 @@ def train_one_epoch(
 
         running_loss += loss.item()
         running_accuracy += accuracy  # Accumulate accuracy
-        if getattr(args, 'wandb_id', None) is not None:
+        
+        if batch_idx % args.print_freq == 0 or batch_idx == len(dataloader) - 1:
             logging.info(
-                f"Step [{step}/{epoch * len(dataloader)}], Loss: {loss.item()},"
-                f" Acc: {accuracy}, LR: {optimizer.param_groups[0]['lr']}"
+                f"Epoch [{epoch}/{args.epochs}], "
+                f"Step [{step}/{args.epochs * len(dataloader)}], "
+                f"Loss: {loss.item()}, Acc: {accuracy}, "
+                f"LR: {optimizer.param_groups[0]['lr']}"
             )
 
         epoch_bar.set_postfix(

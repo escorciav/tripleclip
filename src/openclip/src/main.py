@@ -110,6 +110,8 @@ def main(args):
         wandb.watch(model, log="all", log_freq=10)
 
     if args.train:
+        if args.print_freq == -1:
+            args.print_freq = len(train_dataloader) // 10
         logging.info(f"Start Training!")
         train(
             args,

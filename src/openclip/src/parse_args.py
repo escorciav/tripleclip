@@ -45,7 +45,8 @@ def get_args():
     )
 
     args.add_argument("--ckpt", type=str, default=None)
-    args.add_argument("--save_freq", type=int, default=5)
+    args.add_argument("--save_freq", type=int, default=1)
+    args.add_argument("--print_freq", type=int, default=-1)
     args.add_argument("--log_dir", type=str, default=".")
 
     args.add_argument("--seed", type=int, default=42)
